@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>VORTEX — CREAR CARROS</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+    :root{
+      --sidebar-w:280px;
+      --header-h:64px;
+      --bg:#f6f8fa;
+      --card:#fff;
+      --muted:#6b7280;
+      --accent:#ff7a3e;
+      --accent-2:#ff9b62;
+      --soft:#fff7f1;
+    }
+    *{box-sizing:border-box}
+    body,html{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial;background:var(--bg);color:#111}
+    .layout{display:flex;height:100vh;overflow:hidden}
+    aside.sidebar{
+      width:var(--sidebar-w);
+      background:linear-gradient(180deg,#fff,#fff);
+      box-shadow:2px 0 10px rgba(16,24,40,0.06);
+      padding:20px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      overflow:auto;
+    }
+    .brand{display:flex;align-items:center;gap:12px;padding-bottom:6px;border-bottom:1px solid #f0f0f0;margin-bottom:12px;}
+    .brand .logo{width:40px;height:40px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800}
+    .brand .title{font-weight:800;color:var(--accent);font-size:16px}
+    .nav-section{margin-top:8px}
+    .section-title{font-size:12px;color:var(--muted);font-weight:700;margin:12px 6px}
+    .nav{display:flex;flex-direction:column;gap:6px;padding-bottom:6px}
+    .nav button, .nav a{
+      border:none;background:transparent;text-align:left;padding:10px 12px;border-radius:8px;cursor:pointer;font-weight:700;color:#222;display:flex;gap:10px;align-items:center;font-size:14px;text-decoration:none;
+    }
+    .nav button .ic{width:20px;text-align:center;font-size:18px}
+    .nav button:hover,.nav a:hover,.nav button.active{background:var(--soft);color:var(--accent)}
+    .content-wrap{flex:1;display:flex;flex-direction:column}
+    header.header{
+      height:var(--header-h);display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:transparent;position:sticky;top:0;z-index:5;border-bottom:1px solid #eee;
+      backdrop-filter: blur(2px);
+    }
+    .header-left{display:flex;align-items:center;gap:14px}
+    .status{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#fff;padding:6px 12px;border-radius:999px;font-weight:800;font-size:12px}
+    .dept-name{background:#fff;padding:6px 12px;border-radius:999px;border:1px solid #eee;font-weight:700;color:#333}
+    .header-right{display:flex;align-items:center;gap:12px;position:relative}
+    .user-preview{display:flex;align-items:center;gap:10px;cursor:pointer}
+    .avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;font-weight:800}
+    .user-txt{display:flex;flex-direction:column;align-items:flex-end}
+    .user-name{font-weight:800;font-size:14px}
+    .user-role{font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:800}
+    .user-panel{position:absolute;right:0;top:56px;width:300px;background:var(--card);border-radius:10px;box-shadow:0 8px 30px rgba(2,6,23,0.08);padding:16px;display:none;flex-direction:column;gap:8px}
+    .user-panel.visible{display:flex}
+    .user-panel .initial{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;font-weight:900;margin-bottom:6px}
+    .user-panel .meta{font-size:14px}
+    .logout{margin-top:10px;background:var(--accent);color:#fff;border:none;padding:10px;border-radius:8px;font-weight:800;cursor:pointer}
+    main.main{flex:1;overflow:auto;padding:18px 22px}
+    .module{background:var(--card);border-radius:12px;padding:18px;box-shadow:0 6px 20px rgba(15,23,42,0.04)}
+    .form-row{display:flex;gap:12px;flex-wrap:wrap}
+    .form-row > div{flex:1;min-width:160px}
+    @media(max-width:900px){ :root{--sidebar-w:220px} aside.sidebar{width:var(--sidebar-w);position:fixed;left:-100%;top:0;bottom:0;z-index:40;transition:left .26s} aside.sidebar.open{left:0} .content-wrap{margin-left:0} header.header{left:0;padding:0 12px} .burger{display:inline-flex} }
+    .burger{display:none;cursor:pointer;padding:8px;border-radius:8px}
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Menú principal">
+      <div class="brand">
+        <div class="logo">FX</div>
+        <div class="title">VORTEX</div>
+      </div>
+
+      <div class="nav-section">
+        <div class="section-title">Administración</div>
+        <nav class="nav" id="nav-admin">
+          <button data-page="cuentas.html"><span class="ic">👤</span> CUENTAS</button>
+          <button data-page="crear_carros.html" class="active"><span class="ic">🚒</span> CREAR CARROS</button>
+          <button data-page="crear_emergencia.html"><span class="ic">🚨</span> CREAR EMERGENCIA</button>
+        </nav>
+      </div>
+    </aside>
+
+    <div class="content-wrap">
+      <header class="header">
+        <div class="header-left">
+          <div class="status">SISTEMA ACTIVO</div>
+          <div class="dept-name" id="dept-name">Cuerpo de Bomberos</div>
+        </div>
+
+        <div class="header-right">
+          <div id="user-preview" class="user-preview" aria-haspopup="true" aria-expanded="false">
+            <div class="user-txt">
+              <div class="user-name" id="hdr-name">Usuario</div>
+              <div class="user-role" id="hdr-role">ROL</div>
+            </div>
+            <div class="avatar" id="hdr-avatar">A</div>
+          </div>
+
+          <div class="user-panel" id="user-panel" role="dialog" aria-hidden="true">
+            <div class="initial" id="panel-initial">A</div>
+            <div class="meta" id="panel-fullname">Nombre Apellido</div>
+            <small id="panel-role">ROL</small>
+
+            <div style="margin-top:6px;border-top:1px solid #f1f1f1;padding-top:10px;display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;gap:8px;align-items:center">
+                <div id="panel-email" style="font-size:13px;color:#333">email@ejemplo.cl</div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <div id="panel-phone" style="font-size:13px;color:#333">+56 9 1234 5678</div>
+              </div>
+              <button class="logout" id="btn-logout">Cerrar Sesión</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="main" id="main">
+        <div class="top-cards" id="top-cards" aria-live="polite"></div>
+
+        <section class="module" id="module">
+          <h3 style="margin-top:0;color:var(--accent)">Módulo CREAR CARROS</h3>
+          <div id="module-body">
+            <p>Formulario para registrar vehículos (carros) y asignar especialidades / cuartel.</p>
+
+            <div style="margin-top:12px" class="module">
+              <form id="frm-carro" style="display:flex;flex-direction:column;gap:10px">
+                <input type="hidden" id="car-id" />
+                <div class="form-row">
+                  <div>
+                    <label>Patrulla / Código</label>
+                    <input id="car-code" placeholder="p.ej. CAR-001" />
+                  </div>
+                  <div>
+                    <label>Nombre / Modelo</label>
+                    <input id="car-name" placeholder="Bomba Forestal" />
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div>
+                    <label>Cuartel</label>
+                    <input id="car-cuartel" placeholder="Cuartel Central" />
+                  </div>
+                  <div>
+                    <label>Especialidad</label>
+                    <input id="car-especialidad" placeholder="Rescate / Bomberos" />
+                  </div>
+                </div>
+
+                <div style="display:flex;gap:8px;margin-top:6px">
+                  <button type="submit" style="background:var(--accent);color:#fff;border:none;padding:8px;border-radius:8px;font-weight:800">Guardar carro</button>
+                  <button type="button" id="car-clear" style="background:#f3f4f6;border:none;padding:8px;border-radius:8px;font-weight:800">Limpiar</button>
+                </div>
+              </form>
+
+              <hr style="margin:12px 0">
+
+              <h4>Vehículos registrados</h4>
+              <div style="max-height:320px;overflow:auto">
+                <table style="width:100%;border-collapse:collapse">
+                  <thead style="font-weight:800;color:var(--muted);font-size:13px">
+                    <tr><th style="text-align:left;padding:6px 8px">Código</th><th style="padding:6px 8px">Nombre</th><th style="padding:6px 8px">Acciones</th></tr>
+                  </thead>
+                  <tbody id="carros-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+<script>
+  function qs(sel, root=document){ return root.querySelector(sel) }
+  function qsa(sel, root=document){ return Array.from(root.querySelectorAll(sel)) }
+
+  function getLogged(){ try{ return JSON.parse(localStorage.getItem('loggedUser')); }catch(e){return null} }
+  function requireLogin(){ const u=getLogged(); if(!u){ window.location.href='index.html'; return null; } return u; }
+
+  (function init(){
+    const user = requireLogin(); if(!user) return;
+    qs('#hdr-name').textContent = user.name || user.username || 'Usuario';
+    qs('#hdr-role').textContent = (user.role || '').toUpperCase();
+    qs('#hdr-avatar').textContent = (user.name || user.username || 'U').slice(0,1).toUpperCase();
+    qs('#panel-fullname').textContent = user.name || user.username;
+    qs('#panel-role').textContent = (user.role || '').toUpperCase();
+    qs('#panel-email').textContent = user.email || '—';
+    qs('#panel-phone').textContent = user.phone || '—';
+    qs('#panel-initial').textContent = qs('#hdr-avatar').textContent;
+    qs('#dept-name').textContent = user.department || 'Cuerpo de Bomberos';
+
+    // nav
+    qsa('aside.sidebar button').forEach(b=>{
+      b.addEventListener('click', ()=> { const p=b.dataset.page; if(p) window.location.href=p; });
+    });
+
+    // user panel toggle
+    const preview = qs('#user-preview'), panel = qs('#user-panel');
+    preview.addEventListener('click', ()=> panel.classList.toggle('visible'));
+    document.addEventListener('click', (e)=>{
+      if(!qs('#user-panel').contains(e.target) && !qs('#user-preview').contains(e.target)){
+        panel.classList.remove('visible');
+      }
+    });
+
+    // logout
+    qs('#btn-logout').addEventListener('click', ()=> { localStorage.removeItem('loggedUser'); window.location.href='index.html'; });
+
+    // carros logic
+    renderCarrosTable();
+
+    qs('#frm-carro').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const id = qs('#car-id').value;
+      const code = qs('#car-code').value.trim();
+      const name = qs('#car-name').value.trim();
+      const cuartel = qs('#car-cuartel').value.trim();
+      const especialidad = qs('#car-especialidad').value.trim();
+      if(!code || !name){ alert('Código y nombre son obligatorios'); return; }
+      let list = JSON.parse(localStorage.getItem('carros')||'[]');
+      if(id){
+        list = list.map(c => c.id===id ? {...c, code, name, cuartel, especialidad} : c);
+      } else {
+        list.push({ id:'car-'+Math.random().toString(36).slice(2,9), code, name, cuartel, especialidad });
+      }
+      localStorage.setItem('carros', JSON.stringify(list));
+      qs('#frm-carro').reset(); renderCarrosTable();
+    });
+
+    qs('#car-clear').addEventListener('click', ()=> qs('#frm-carro').reset());
+  })();
+
+  function renderCarrosTable(){
+    const tbody = qs('#carros-tbody');
+    const list = JSON.parse(localStorage.getItem('carros')||'[]');
+    if(!list.length){ tbody.innerHTML = '<tr><td colspan="3" style="padding:8px;color:#666">Sin vehículos registrados</td></tr>'; return; }
+    tbody.innerHTML = list.map(c=>`<tr data-id="${c.id}"><td style="padding:8px">${c.code}</td><td style="padding:8px">${c.name}</td><td style="padding:8px"><button data-action="edit" data-id="${c.id}" style="margin-right:6px">Editar</button><button data-action="del" data-id="${c.id}">Borrar</button></td></tr>`).join('');
+    tbody.querySelectorAll('button').forEach(btn=>{
+      const id = btn.dataset.id;
+      if(btn.dataset.action==='edit'){
+        btn.addEventListener('click', ()=>{
+          const list = JSON.parse(localStorage.getItem('carros')||'[]');
+          const c = list.find(x=>x.id===id);
+          if(!c) return;
+          qs('#car-id').value = c.id; qs('#car-code').value = c.code; qs('#car-name').value = c.name; qs('#car-cuartel').value = c.cuartel || ''; qs('#car-especialidad').value = c.especialidad || '';
+          window.scrollTo({top:0,behavior:'smooth'});
+        });
+      } else {
+        btn.addEventListener('click', ()=>{
+          if(!confirm('Eliminar vehículo?')) return;
+          let list = JSON.parse(localStorage.getItem('carros')||'[]');
+          list = list.filter(x=>x.id!==id);
+          localStorage.setItem('carros', JSON.stringify(list));
+          renderCarrosTable();
+        });
+      }
+    });
+  }
+</script>
+</body>
+</html>

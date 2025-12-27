@@ -1,0 +1,26 @@
+[
+  {
+    "slug": "san_bernardo",
+    "display": "San Bernardo",
+    "names": ["san bernardo", "sanbernardo", "bomberos san bernardo"]
+  },
+  {
+    "slug": "paine",
+    "display": "Paine",
+    "names": ["paine", "bomberos paine"]
+  },
+  {
+    "slug": "metropolitano_sur",
+    "display": "Metropolitano Sur",
+    "names": ["metropolitano sur", "bomberos metropolitano sur"]
+  },
+  {
+    "slug": "valparaiso",
+    "display": "Valparaíso",
+    "names": ["valparaiso", "bomberos valparaiso"]
+  }{
+    "slug": "vortex",
+    "display": "VORTEX",
+    "names": ["vortex", "bomberos vortex"]
+  }
+]

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Bienvenido - Cuerpo de Bomberos San Bernardo</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+    :root{ --orange:#ff6a00; --orange2:#ff8a33; --bg1:#fff5eb; --bg2:#ffe6cc; }
+    *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,Arial;}
+    html,body{height:100%;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:#333;position:relative;overflow:hidden;}
+
+    /* Fondo logo VORTEX */
+    body::before {
+      content: "";
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 180px;
+      height: 180px;
+      background: url('VORTEX/logo-vortex.png') no-repeat center/contain;
+      opacity: 0.15;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Aurora blobs */
+    .aurora{position:fixed;inset:0;overflow:hidden;z-index:0}
+    .aurora .blob{position:absolute;width:900px;height:900px;border-radius:50%;filter:blur(110px) saturate(120%);opacity:0.9}
+    .aurora .b1{left:-20%;top:-25%;background:radial-gradient(circle at 30% 30%, rgba(255,140,50,0.26), rgba(255,106,0,0.16) 30%, transparent 60%)}
+    .aurora .b2{right:-10%;top:-5%;background:radial-gradient(circle at 65% 65%, rgba(255,140,50,0.12), rgba(255,160,50,0.08) 40%, transparent 60%)}
+    .aurora .b3{left:5%;bottom:-30%;background:radial-gradient(circle at 40% 60%, rgba(255,140,50,0.12), rgba(255,160,50,0.06) 40%, transparent 70%)}
+
+    /* Center stage */
+    .stage{position:relative;z-index:2;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+    .card{display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+
+    .logo-wrap{width:220px;height:220px;border-radius:20px;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(255,255,255,0.15),rgba(255,255,255,0.1));backdrop-filter: blur(6px);box-shadow:0 20px 60px rgba(0,0,0,0.1);z-index:10;}
+    .logo{width:160px;height:160px;object-fit:contain;opacity:0;transform:scale(0.6) translateZ(0);border-radius:12px;z-index:10;}
+
+    .headline{font-weight:800;font-size:26px;letter-spacing:2px;color:#d35400;opacity:0;transform:translateY(10px);z-index:10;}
+    .sub{font-size:15px;color:#a64d00;opacity:0;transform:translateY(8px);z-index:10;}
+
+    /* Animations */
+    @keyframes logoIn{0%{opacity:0;transform:scale(0.6)}60%{opacity:1;transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
+    @keyframes textIn{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
+
+    .logo.show{animation:logoIn 900ms cubic-bezier(.2,.9,.2,1) forwards}
+    .headline.show{animation:textIn 700ms ease forwards 350ms}
+    .sub.show{animation:textIn 700ms ease forwards 600ms}
+
+    .epic{margin-top:6px;font-weight:700;color:#d35400;z-index:10;}
+
+    /* small screen */
+    @media(max-width:520px){ .logo-wrap{width:160px;height:160px} .logo{width:120px;height:120px} .headline{font-size:20px} }
+  </style>
+</head>
+<body>
+  <div class="aurora" aria-hidden="true">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+  </div>
+
+  <div class="stage">
+    <div class="card" role="main" aria-label="Bienvenida">
+      <div class="logo-wrap" aria-hidden="false">
+        <img src="sanbernardologo.png" alt="Logo Cuerpo" class="logo" id="logo-img"
+onerror="this.onerror=null; this.src='VORTEX/logo-vortex.png'; this.style.opacity=0.18;"
+ />
+      </div>
+      <div class="headline" id="headline">BIENVENIDOS A VORTEX — CUERPO DE BOMBEROS SAN BERNARDO</div>
+      <div class="sub" id="sub">Preparando panel…</div>
+    </div>
+  </div>
+
+  <script>
+    const bodyName = 'Cuerpo de Bomberos San Bernardo';
+    const displayTitle = `BIENVENIDOS A VORTEX — ${bodyName.toUpperCase()}`;
+    document.getElementById('headline').textContent = displayTitle;
+
+    const logo = document.getElementById('logo-img');
+    const headline = document.getElementById('headline');
+    const sub = document.getElementById('sub');
+
+    function startSequence(){
+      logo.classList.add('show');
+      setTimeout(()=> headline.classList.add('show'), 350);
+      setTimeout(()=> sub.classList.add('show'), 650);
+    }
+
+    function getSession(){ try{ return JSON.parse(localStorage.getItem('vortex_session')||'null'); }catch(e){ return null; } }
+    function getLoggedUser(){ try{ return JSON.parse(localStorage.getItem('loggedUser')||'null'); }catch(e){ return null; } }
+
+    function chooseTarget(){
+      const s = getSession();
+      const lu = getLoggedUser();
+      const role = (lu && lu.role) ? lu.role.toString().toLowerCase() : ((s && s.role)?s.role.toString().toLowerCase():'operador');
+      const adminPaths = ['./admin_panel.html','../admin_panel.html','/admin_panel.html'];
+      const operatorPaths = ['./crear_emergencia.html','./crear_emergencia/index.html','../crear_emergencia.html','/crear_emergencia.html'];
+      return { role, adminPaths, operatorPaths };
+    }
+
+    function tryRedirect(paths){
+      const tryNext = (i) => {
+        if(i>=paths.length){ window.location.href = '../admin_panel.html'; return; }
+        fetch(paths[i], {method:'HEAD'})
+          .then(resp => { if(resp && (resp.ok||resp.status===200||resp.status===0)){ window.location.href = paths[i]; } else { tryNext(i+1); } })
+          .catch(()=> tryNext(i+1));
+      };
+      tryNext(0);
+    }
+
+    startSequence();
+    setTimeout(()=>{
+      const choice = chooseTarget();
+      if(choice.role && choice.role.includes('admin')){ tryRedirect(choice.adminPaths); } else { tryRedirect(choice.operatorPaths); }
+    }, 2500);
+  </script>
+</body>
+</html>
